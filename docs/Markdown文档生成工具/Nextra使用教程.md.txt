@@ -1,0 +1,1078 @@
+---
+title: Nextra 使用教程
+slug: /Markdown文档生成工具/Nextra使用教程
+sidebar_position: 999
+tags: [Markdown文档生成工具]
+---
+
+# Nextra 使用教程
+
+## 简介
+
+Nextra 是基于 Next.js 的强大文档框架，被 Next.js、React、Tailwind CSS、Node.js、CodeSandbox 等知名项目使用。它提供了简单、强大、灵活的文档生成能力，支持 MDX 3，拥有出色的性能和开发体验。
+
+### 核心优势
+
+- ⚡ **性能卓越** - 基于 Next.js，构建时优化
+- 📝 **MDX 3 支持** - 在 Markdown 中使用 React 组件
+- 🔍 **快速全文搜索** - Pagefind 构建时索引
+- 🎨 **Shiki 代码高亮** - 构建时语法高亮，性能可靠
+- 🚀 **自动优化** - Next.js Link/Image 自动优化
+- 🔄 **混合渲染** - SSR、SSG、ISR 全支持
+- 🌙 **暗黑模式** - 内置主题切换
+- 🌐 **国际化** - i18n 开箱即用
+- 📱 **响应式** - 移动端友好
+- 🏢 **大厂使用** - Next.js、React 等官方文档
+
+---
+
+## 快速开始
+
+### 创建新项目
+
+```bash
+# 使用 npm
+npx create-next-app@latest my-docs --example "https://github.com/shuding/nextra/tree/main/examples/docs"
+
+# 使用 pnpm
+pnpm create next-app my-docs --example "https://github.com/shuding/nextra/tree/main/examples/docs"
+
+# 使用 yarn
+yarn create next-app my-docs --example "https://github.com/shuding/nextra/tree/main/examples/docs"
+```
+
+或手动安装:
+
+```bash
+# 创建 Next.js 项目
+npx create-next-app@latest my-docs
+
+# 安装 Nextra
+cd my-docs
+npm install nextra nextra-theme-docs
+```
+
+---
+
+## 项目结构
+
+```
+my-docs/
+├── pages/
+│   ├── _app.tsx            # Next.js App 配置
+│   ├── _meta.json          # 导航配置
+│   ├── index.mdx           # 首页
+│   ├── docs/
+│   │   ├── _meta.json      # 文档导航
+│   │   ├── getting-started.mdx
+│   │   └── guides/
+│   │       ├── _meta.json
+│   │       └── introduction.mdx
+│   └── api/
+│       ├── _meta.json
+│       └── reference.mdx
+├── theme.config.tsx        # Nextra 主题配置
+├── next.config.mjs         # Next.js 配置
+├── public/                 # 静态资源
+└── package.json
+```
+
+---
+
+## 基础配置
+
+### 1. Next.js 配置 (next.config.mjs)
+
+```javascript
+import nextra from 'nextra';
+
+const withNextra = nextra({
+  theme: 'nextra-theme-docs',
+  themeConfig: './theme.config.tsx',
+  latex: true,          // 支持 LaTeX 数学公式
+  search: {
+    codeblocks: true,   // 搜索代码块
+  },
+  defaultShowCopyCode: true,  // 默认显示复制按钮
+});
+
+export default withNextra({
+  reactStrictMode: true,
+  // 其他 Next.js 配置
+});
+```
+
+### 2. 主题配置 (theme.config.tsx)
+
+```tsx
+import React from 'react';
+import { DocsThemeConfig } from 'nextra-theme-docs';
+
+const config: DocsThemeConfig = {
+  // Logo
+  logo: <span className="font-bold">我的文档</span>,
+
+  // 项目链接
+  project: {
+    link: 'https://github.com/username/repo',
+  },
+
+  // 聊天链接
+  chat: {
+    link: 'https://discord.gg/xxxxx',
+  },
+
+  // 文档仓库
+  docsRepositoryBase: 'https://github.com/username/repo/tree/main',
+
+  // 页脚
+  footer: {
+    text: (
+      <span>
+        MIT {new Date().getFullYear()} ©{' '}
+        <a href="https://yoursite.com" target="_blank">
+          Your Name
+        </a>
+        .
+      </span>
+    ),
+  },
+
+  // 编辑链接
+  editLink: {
+    text: '在 GitHub 上编辑此页 →',
+  },
+
+  // 反馈链接
+  feedback: {
+    content: '有问题？给我们反馈 →',
+    labels: 'feedback',
+  },
+
+  // 侧边栏
+  sidebar: {
+    defaultMenuCollapseLevel: 1,
+    toggleButton: true,
+  },
+
+  // 目录
+  toc: {
+    float: true,
+    title: '本页目录',
+  },
+
+  // 导航栏
+  navigation: {
+    prev: true,
+    next: true,
+  },
+
+  // 暗黑模式
+  darkMode: true,
+  nextThemes: {
+    defaultTheme: 'system',
+  },
+
+  // 主色调
+  primaryHue: 212,
+
+  // 横幅
+  banner: {
+    key: 'beta-release',
+    text: (
+      <a href="/blog/v2" target="_blank">
+        🎉 Nextra 2.0 已发布。了解更多 →
+      </a>
+    ),
+  },
+
+  // 搜索
+  search: {
+    placeholder: '搜索文档...',
+  },
+
+  // Head
+  head: (
+    <>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <meta property="og:title" content="我的文档" />
+      <meta property="og:description" content="下一代文档框架" />
+    </>
+  ),
+
+  // 404 页面
+  notFound: {
+    content: '提交问题关于此页面 →',
+    labels: 'bug',
+  },
+
+  // 服务器端错误页面
+  serverSideError: {
+    content: '提交问题关于此错误 →',
+    labels: 'bug',
+  },
+};
+
+export default config;
+```
+
+### 3. 应用配置 (pages/_app.tsx)
+
+```tsx
+import type { AppProps } from 'next/app';
+import '../styles/globals.css';
+
+export default function App({ Component, pageProps }: AppProps) {
+  return <Component {...pageProps} />;
+}
+```
+
+---
+
+## 页面导航配置
+
+### _meta.json 配置
+
+**pages/_meta.json** (顶级导航):
+
+```json
+{
+  "index": {
+    "title": "首页",
+    "type": "page",
+    "display": "hidden"
+  },
+  "docs": {
+    "title": "文档",
+    "type": "page"
+  },
+  "api": {
+    "title": "API 参考",
+    "type": "page"
+  },
+  "blog": {
+    "title": "博客",
+    "type": "page"
+  },
+  "about": {
+    "title": "关于",
+    "type": "page"
+  },
+  "contact": {
+    "title": "联系我们",
+    "type": "page",
+    "href": "https://twitter.com/username",
+    "newWindow": true
+  }
+}
+```
+
+**pages/docs/_meta.json** (文档侧边栏):
+
+```json
+{
+  "index": "介绍",
+  "getting-started": "快速开始",
+  "-- separator --": {
+    "type": "separator",
+    "title": "指南"
+  },
+  "guides": {
+    "title": "指南",
+    "type": "menu",
+    "items": {
+      "basics": {
+        "title": "基础",
+        "href": "/docs/guides/basics"
+      },
+      "advanced": {
+        "title": "高级",
+        "href": "/docs/guides/advanced"
+      }
+    }
+  },
+  "api": {
+    "title": "API 参考",
+    "type": "page"
+  },
+  "changelog": {
+    "title": "更新日志",
+    "type": "page"
+  }
+}
+```
+
+### 高级 _meta.json 配置
+
+```json
+{
+  "index": {
+    "title": "首页",
+    "type": "page",
+    "display": "hidden",
+    "theme": {
+      "layout": "raw",
+      "sidebar": false,
+      "toc": false,
+      "breadcrumb": false,
+      "pagination": false,
+      "footer": false
+    }
+  },
+  "docs": {
+    "title": "文档",
+    "type": "page"
+  },
+  "guides": {
+    "title": "📚 指南",
+    "type": "menu",
+    "collapsed": false
+  },
+  "api": {
+    "title": "API",
+    "type": "page",
+    "theme": {
+      "toc": true,
+      "sidebar": true
+    }
+  },
+  "link": {
+    "title": "外部链接 ↗",
+    "type": "page",
+    "href": "https://example.com",
+    "newWindow": true
+  }
+}
+```
+
+---
+
+## 编写文档
+
+### MDX 基础
+
+**pages/docs/getting-started.mdx**:
+
+````jsx
+# 快速开始
+
+欢迎使用我们的文档！
+
+## 安装
+
+选择你的包管理器：
+
+import { Tabs, Tab } from 'nextra/components';
+
+<Tabs items={['npm', 'pnpm', 'yarn']}>
+  <Tab>
+    ```bash
+    npm install my-package
+    ```
+  </Tab>
+  <Tab>
+    ```bash
+    pnpm add my-package
+    ```
+  </Tab>
+  <Tab>
+    ```bash
+    yarn add my-package
+    ```
+  </Tab>
+</Tabs>
+
+## 使用
+
+```javascript
+import { myFunction } from 'my-package';
+
+myFunction();
+```
+
+<Callout type="info">
+  这是一个提示框！
+</Callout>
+
+## 下一步
+
+继续阅读[指南](/docs/guides)。
+````
+
+### Frontmatter 配置
+
+虽然 Nextra 主要使用 `_meta.json`，但也支持 frontmatter:
+
+```mdx
+---
+title: 自定义标题
+description: 自定义描述
+---
+
+# 页面内容
+```
+
+---
+
+## 内置组件
+
+### Callout（提示框）
+
+```mdx
+import { Callout } from 'nextra/components';
+
+<Callout>
+  默认提示框
+</Callout>
+
+<Callout type="info">
+  信息提示
+</Callout>
+
+<Callout type="warning">
+  警告提示
+</Callout>
+
+<Callout type="error">
+  错误提示
+</Callout>
+
+<Callout emoji="🎉">
+  自定义 emoji 提示框
+</Callout>
+```
+
+### Tabs（标签页）
+
+```mdx
+import { Tabs, Tab } from 'nextra/components';
+
+<Tabs items={['JavaScript', 'TypeScript', 'Python']}>
+  <Tab>
+    ```javascript
+    console.log('Hello from JavaScript');
+    ```
+  </Tab>
+  <Tab>
+    ```typescript
+    console.log('Hello from TypeScript');
+    ```
+  </Tab>
+  <Tab>
+    ```python
+    print('Hello from Python')
+    ```
+  </Tab>
+</Tabs>
+
+{/* 默认选中 */}
+<Tabs items={['Option 1', 'Option 2']} defaultIndex={1}>
+  ...
+</Tabs>
+
+{/* 存储用户选择 */}
+<Tabs items={['npm', 'pnpm']} storageKey="package-manager">
+  ...
+</Tabs>
+```
+
+### Steps（步骤）
+
+```mdx
+import { Steps } from 'nextra/components';
+
+<Steps>
+
+### 第一步
+
+执行这个操作
+
+### 第二步
+
+执行下一个操作
+
+### 完成
+
+大功告成！
+
+</Steps>
+```
+
+### Cards（卡片）
+
+```mdx
+import { Cards, Card } from 'nextra/components';
+
+<Cards>
+  <Card
+    icon="📦"
+    title="快速开始"
+    href="/docs/getting-started"
+  />
+  <Card
+    icon="📚"
+    title="指南"
+    href="/docs/guides"
+  />
+  <Card
+    icon="🔧"
+    title="API 参考"
+    href="/docs/api"
+  />
+</Cards>
+```
+
+### FileTree（文件树）
+
+```mdx
+import { FileTree } from 'nextra/components';
+
+<FileTree>
+  <FileTree.Folder name="pages" defaultOpen>
+    <FileTree.File name="_app.tsx" />
+    <FileTree.File name="index.mdx" />
+    <FileTree.Folder name="docs">
+      <FileTree.File name="getting-started.mdx" />
+      <FileTree.File name="guides.mdx" />
+    </FileTree.Folder>
+  </FileTree.Folder>
+  <FileTree.File name="package.json" />
+</FileTree>
+```
+
+---
+
+## 代码块功能
+
+### 基础代码块
+
+````mdx
+```javascript
+function hello() {
+  console.log('Hello, world!');
+}
+```
+````
+
+### 带标题
+
+````mdx
+```javascript filename="app.js"
+console.log('Hello');
+```
+````
+
+### 高亮行
+
+````mdx
+```javascript {1,3-4}
+console.log('This line is highlighted');
+console.log('This line is not');
+console.log('These lines are');
+console.log('highlighted');
+```
+````
+
+### 复制按钮
+
+````mdx
+```bash copy
+npm install nextra
+```
+````
+
+### 显示行号
+
+````mdx
+```javascript showLineNumbers
+function example() {
+  console.log('Line 1');
+  console.log('Line 2');
+}
+```
+````
+
+### Diff 模式
+
+````mdx
+```diff
+- const old = 'removed';
++ const updated = 'added';
+  const unchanged = 'same';
+```
+````
+
+---
+
+## 高级功能
+
+### 自定义组件
+
+创建可复用组件:
+
+**components/Demo.tsx**:
+
+```tsx
+export function Demo({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800">
+      {children}
+    </div>
+  );
+}
+```
+
+在 MDX 中使用:
+
+```mdx
+import { Demo } from '@/components/Demo';
+
+<Demo>
+  这是一个演示组件
+</Demo>
+```
+
+### 远程 MDX 内容
+
+```mdx
+import { RemoteContent } from 'nextra/remote-content';
+
+<RemoteContent
+  url="https://raw.githubusercontent.com/user/repo/main/content.mdx"
+/>
+```
+
+### LaTeX 数学公式
+
+启用 LaTeX 支持后:
+
+```mdx
+行内公式：$E = mc^2$
+
+块级公式：
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
+$$
+```
+
+### Mermaid 图表
+
+```mdx
+```mermaid
+graph TD;
+  A-->B;
+  A-->C;
+  B-->D;
+  C-->D;
+\```
+```
+
+### 自定义锚点
+
+```mdx
+## 标题 [#custom-id]
+
+[链接到自定义锚点](#custom-id)
+```
+
+---
+
+## 主题定制
+
+### 自定义 CSS
+
+**styles/globals.css**:
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 自定义样式 */
+.nextra-content {
+  @apply text-lg;
+}
+
+/* 自定义代码块 */
+.nextra-code-block {
+  @apply rounded-xl;
+}
+
+/* 暗黑模式 */
+.dark .custom-class {
+  @apply bg-gray-900;
+}
+```
+
+### 自定义颜色
+
+**theme.config.tsx**:
+
+```tsx
+const config: DocsThemeConfig = {
+  primaryHue: {
+    dark: 204,
+    light: 212,
+  },
+  primarySaturation: {
+    dark: 100,
+    light: 100,
+  },
+};
+```
+
+### 自定义字体
+
+**pages/_app.tsx**:
+
+```tsx
+import { Inter, Fira_Code } from 'next/font/google';
+
+const inter = Inter({ subsets: ['latin'] });
+const firaCode = Fira_Code({ subsets: ['latin'] });
+
+export default function App({ Component, pageProps }: AppProps) {
+  return (
+    <main className={inter.className}>
+      <style jsx global>{`
+        :root {
+          --font-mono: ${firaCode.style.fontFamily};
+        }
+      `}</style>
+      <Component {...pageProps} />
+    </main>
+  );
+}
+```
+
+---
+
+## 国际化（i18n）
+
+### 配置多语言
+
+**next.config.mjs**:
+
+```javascript
+export default withNextra({
+  i18n: {
+    locales: ['en', 'zh', 'ja'],
+    defaultLocale: 'en',
+  },
+});
+```
+
+### 文件结构
+
+```
+pages/
+├── index.en.mdx
+├── index.zh.mdx
+├── index.ja.mdx
+├── docs/
+│   ├── getting-started.en.mdx
+│   ├── getting-started.zh.mdx
+│   └── getting-started.ja.mdx
+```
+
+### _meta.json 本地化
+
+**pages/_meta.en.json**:
+```json
+{
+  "index": "Home",
+  "docs": "Documentation"
+}
+```
+
+**pages/_meta.zh.json**:
+```json
+{
+  "index": "首页",
+  "docs": "文档"
+}
+```
+
+---
+
+## 搜索配置
+
+### 使用 Pagefind（默认）
+
+Nextra 自动使用 Pagefind 进行全文搜索，无需额外配置。
+
+### 使用 Algolia DocSearch
+
+**theme.config.tsx**:
+
+```tsx
+import { useRouter } from 'next/router';
+
+const config: DocsThemeConfig = {
+  search: {
+    component: null, // 禁用默认搜索
+  },
+  navbar: {
+    extraContent: () => {
+      return (
+        <div className="algolia-search">
+          {/* 添加 Algolia DocSearch */}
+        </div>
+      );
+    },
+  },
+};
+```
+
+---
+
+## 部署
+
+### Vercel（推荐）
+
+```bash
+# 安装 Vercel CLI
+npm install -g vercel
+
+# 部署
+vercel
+```
+
+或连接 GitHub 自动部署。
+
+### Netlify
+
+**netlify.toml**:
+
+```toml
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+```
+
+### 静态导出
+
+**next.config.mjs**:
+
+```javascript
+export default withNextra({
+  output: 'export',
+  images: {
+    unoptimized: true,
+  },
+});
+```
+
+```bash
+npm run build
+# 输出在 out/ 目录
+```
+
+### GitHub Pages
+
+**.github/workflows/deploy.yml**:
+
+```yaml
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+```
+
+---
+
+## 最佳实践
+
+### 1. 组织文档结构
+
+```
+pages/
+├── index.mdx               # 首页
+├── _meta.json
+├── docs/
+│   ├── _meta.json
+│   ├── index.mdx
+│   ├── getting-started.mdx
+│   ├── guides/
+│   │   ├── _meta.json
+│   │   ├── basics.mdx
+│   │   └── advanced.mdx
+│   └── api/
+│       ├── _meta.json
+│       └── reference.mdx
+```
+
+### 2. SEO 优化
+
+```tsx
+// theme.config.tsx
+import { useRouter } from 'next/router';
+
+const config: DocsThemeConfig = {
+  head: () => {
+    const { asPath } = useRouter();
+    const url = `https://yoursite.com${asPath}`;
+
+    return (
+      <>
+        <meta property="og:url" content={url} />
+        <link rel="canonical" href={url} />
+      </>
+    );
+  },
+  useNextSeoProps() {
+    return {
+      titleTemplate: '%s – 我的文档',
+    };
+  },
+};
+```
+
+### 3. 性能优化
+
+- 使用 Next.js Image 组件
+- 启用 ISR（增量静态生成）
+- 代码分割
+- 图片优化
+
+### 4. 可访问性
+
+Nextra 默认遵循 WCAG 标准，确保：
+- 语义化 HTML
+- 键盘导航
+- 屏幕阅读器支持
+- 对比度符合标准
+
+---
+
+## 常见问题
+
+### Q: 如何自定义 Logo？
+
+```tsx
+// theme.config.tsx
+import Image from 'next/image';
+
+const config: DocsThemeConfig = {
+  logo: (
+    <>
+      <Image src="/logo.svg" alt="Logo" width={24} height={24} />
+      <span className="ml-2 font-bold">我的文档</span>
+    </>
+  ),
+};
+```
+
+### Q: 如何添加 Google Analytics？
+
+```tsx
+// theme.config.tsx
+const config: DocsThemeConfig = {
+  head: (
+    <>
+      <script
+        async
+        src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"
+      />
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-XXXXXXXXXX');
+          `,
+        }}
+      />
+    </>
+  ),
+};
+```
+
+### Q: 如何禁用某个页面的侧边栏？
+
+在 `_meta.json` 中配置:
+
+```json
+{
+  "page-name": {
+    "title": "页面标题",
+    "theme": {
+      "sidebar": false,
+      "toc": false
+    }
+  }
+}
+```
+
+---
+
+## 与其他框架对比
+
+### vs Fumadocs
+
+| 特性 | Nextra | Fumadocs |
+|------|--------|----------|
+| 灵活度 | ⭐⭐⭐⭐ 高 | ⭐⭐⭐⭐⭐ 极高 |
+| 成熟度 | 成熟稳定 | 较新 |
+| 学习曲线 | 较低 | 中等 |
+| 知名度 | 极高（大厂使用） | 中等 |
+| 配置方式 | _meta.json | TypeScript 配置 |
+
+### vs Docusaurus
+
+| 特性 | Nextra | Docusaurus |
+|------|--------|------------|
+| 技术栈 | Next.js | React (自建) |
+| 构建速度 | 快 | 中等 |
+| MDX 版本 | 3.0 | 2.x |
+| 搜索 | Pagefind | Algolia |
+| 版本管理 | 需自建 | 内置 |
+
+---
+
+## 资源链接
+
+- **官网**: https://nextra.site/
+- **GitHub**: https://github.com/shuding/nextra
+- **Next.js 文档（使用 Nextra）**: https://nextjs.org/docs
+- **React 文档（使用 Nextra）**: https://react.dev/
+- **示例**: https://nextra.site/showcase
+
+---
+
+## 总结
+
+Nextra 是 2025 年**最受欢迎**的文档框架之一：
+
+✅ **大厂使用** - Next.js、React、Tailwind 官方文档
+✅ **性能优秀** - 基于 Next.js，构建时优化
+✅ **简单易用** - _meta.json 配置，上手快
+✅ **MDX 3** - 最新 MDX，性能更好
+✅ **成熟稳定** - 生产环境验证
+
+**最适合**：使用 **Next.js** 技术栈、追求**简单配置**、需要**成熟稳定**方案的项目！
+
+---
+
+*最后更新：2025-11-08*

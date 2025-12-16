@@ -1,0 +1,920 @@
+---
+title: Fumadocs 使用教程
+slug: /Markdown文档生成工具/Fumadocs使用教程
+sidebar_position: 999
+tags: [Markdown文档生成工具]
+---
+
+# Fumadocs 使用教程
+
+## 简介
+
+Fumadocs 是新一代 Next.js 文档框架，基于 Next.js App Router 构建，比 Nextra 更灵活，定制性更强。它是 2025 年最现代化的文档框架之一，支持 Tailwind CSS 4、完全的路由控制和组件化设计。
+
+### 核心优势
+
+- 🚀 **超高灵活度** - 比 Nextra 更少约束，完全控制
+- ⚡ **Next.js App Router** - 最新架构，性能卓越
+- 🎨 **Tailwind CSS 4** - 最新版本，深度集成
+- 🔧 **可集成现有项目** - 无缝添加到现有 Next.js 应用
+- 📱 **响应式** - 移动端友好
+- 🌙 **暗黑模式** - 内置主题切换
+- 🔍 **强大搜索** - Algolia / Flexsearch 支持
+- 🌐 **国际化** - i18n 支持
+- 📊 **MDX 支持** - React 组件嵌入
+
+---
+
+## 快速开始
+
+### 方式 1: 使用模板创建（推荐）
+
+```bash
+# 使用 npm
+npx create-fumadocs-app
+
+# 使用 pnpm
+pnpm create fumadocs-app
+
+# 使用 yarn
+yarn create fumadocs-app
+```
+
+交互式选择:
+- 项目名称
+- 包管理器（npm/pnpm/yarn）
+- 是否使用 TypeScript（推荐）
+- 内容源类型（Fumadocs MDX / Content Collections）
+
+### 方式 2: 添加到现有 Next.js 项目
+
+```bash
+# 安装依赖
+npm install fumadocs-ui fumadocs-core fumadocs-mdx
+
+# 开发依赖
+npm install -D fumadocs-mdx-next
+```
+
+---
+
+## 项目结构
+
+```
+my-docs/
+├── app/
+│   ├── layout.tsx              # 根布局
+│   ├── page.tsx                # 首页
+│   └── docs/
+│       ├── layout.tsx          # 文档布局
+│       ├── [[...slug]]/
+│       │   └── page.tsx        # 动态文档页面
+│       └── page.tsx            # 文档首页
+├── content/
+│   └── docs/                   # Markdown/MDX 文件
+│       ├── index.mdx
+│       ├── getting-started.mdx
+│       └── guides/
+│           └── introduction.mdx
+├── source.ts                   # 内容源配置
+├── next.config.mjs             # Next.js 配置
+├── tailwind.config.js          # Tailwind 配置
+└── package.json
+```
+
+---
+
+## 基础配置
+
+### 1. Next.js 配置 (next.config.mjs)
+
+```javascript
+import { createMDX } from 'fumadocs-mdx/next';
+
+const withMDX = createMDX();
+
+/** @type {import('next').NextConfig} */
+const config = {
+  reactStrictMode: true,
+};
+
+export default withMDX(config);
+```
+
+### 2. 内容源配置 (source.ts)
+
+```typescript
+import { loader } from 'fumadocs-core/source';
+import { createMDXSource } from 'fumadocs-mdx';
+import { icons } from 'lucide-react';
+
+// 加载 MDX 文件
+export const source = loader({
+  baseUrl: '/docs',
+  source: createMDXSource({
+    // 文档目录
+    source: 'content/docs',
+  }),
+  icon(icon) {
+    if (icon && icon in icons)
+      return icons[icon as keyof typeof icons];
+  },
+});
+```
+
+### 3. 根布局 (app/layout.tsx)
+
+```typescript
+import './global.css';
+import { RootProvider } from 'fumadocs-ui/provider';
+import { Inter } from 'next/font/google';
+import type { ReactNode } from 'react';
+
+const inter = Inter({
+  subsets: ['latin'],
+});
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={inter.className} suppressHydrationWarning>
+      <body>
+        <RootProvider>{children}</RootProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+### 4. 文档布局 (app/docs/layout.tsx)
+
+```typescript
+import { DocsLayout } from 'fumadocs-ui/layout';
+import type { ReactNode } from 'react';
+import { source } from '@/source';
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <DocsLayout
+      tree={source.pageTree}
+      nav={{
+        title: '我的文档',
+        url: '/',
+      }}
+      links={[
+        {
+          text: 'GitHub',
+          url: 'https://github.com/username/repo',
+          active: 'nested-url',
+        },
+      ]}
+      sidebar={{
+        defaultOpenLevel: 1,
+        banner: (
+          <div className="bg-blue-500 p-3 text-white rounded-lg">
+            欢迎使用文档！
+          </div>
+        ),
+      }}
+    >
+      {children}
+    </DocsLayout>
+  );
+}
+```
+
+### 5. 文档页面 (app/docs/[[...slug]]/page.tsx)
+
+```typescript
+import { source } from '@/source';
+import {
+  DocsPage,
+  DocsBody,
+  DocsDescription,
+  DocsTitle,
+} from 'fumadocs-ui/page';
+import { notFound } from 'next/navigation';
+
+export default async function Page({
+  params,
+}: {
+  params: { slug?: string[] };
+}) {
+  const page = source.getPage(params.slug);
+  if (!page) notFound();
+
+  const MDX = page.data.body;
+
+  return (
+    <DocsPage
+      toc={page.data.toc}
+      full={page.data.full}
+      lastUpdate={page.data.lastModified}
+      editOnGithub={{
+        owner: 'username',
+        repo: 'repo',
+        sha: 'main',
+        path: `content/docs/${page.file.path}`,
+      }}
+    >
+      <DocsTitle>{page.data.title}</DocsTitle>
+      <DocsDescription>{page.data.description}</DocsDescription>
+      <DocsBody>
+        <MDX />
+      </DocsBody>
+    </DocsPage>
+  );
+}
+
+export async function generateStaticParams() {
+  return source.generateParams();
+}
+
+export function generateMetadata({ params }: { params: { slug?: string[] } }) {
+  const page = source.getPage(params.slug);
+  if (!page) notFound();
+
+  return {
+    title: page.data.title,
+    description: page.data.description,
+  };
+}
+```
+
+---
+
+## 编写文档
+
+### MDX 文件结构
+
+**content/docs/getting-started.mdx**:
+
+```mdx
+---
+title: 快速开始
+description: 了解如何快速开始使用
+icon: Rocket
+---
+
+# 快速开始
+
+欢迎使用我们的项目！
+
+## Fumadocs 组件导入
+
+```javascript
+import { Callout } from 'fumadocs-ui/components/callout';
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+```
+
+## Callout 组件示例
+
+```jsx
+<Callout type="info">
+  这是一个信息提示框
+</Callout>
+```
+
+## 安装
+
+选择你喜欢的包管理器：
+
+```jsx
+<Tabs items={['npm', 'pnpm', 'yarn']}>
+  <Tab value="npm">
+    ```bash
+    npm install my-package
+    ```
+  </Tab>
+  <Tab value="pnpm">
+    ```bash
+    pnpm add my-package
+    ```
+  </Tab>
+  <Tab value="yarn">
+    ```bash
+    yarn add my-package
+    ```
+  </Tab>
+</Tabs>
+```
+
+## 下一步
+
+继续阅读我们的[指南](/docs/guides)。
+
+### Frontmatter 配置
+
+```yaml
+---
+# 页面标题（必需）
+title: 页面标题
+
+# 描述（SEO）
+description: 页面描述
+
+# 图标（来自 lucide-react）
+icon: FileText
+
+# 完整宽度布局
+full: false
+
+# 目录配置
+toc: true
+
+# 索引（用于搜索）
+index: true
+
+# 自定义顺序
+order: 1
+
+# 隐藏侧边栏
+sidebar:
+  enabled: false
+---
+```
+
+---
+
+## 内置组件
+
+### Callout（提示框）
+
+```mdx
+import { Callout } from 'fumadocs-ui/components/callout';
+
+<Callout type="info">
+  这是信息提示
+</Callout>
+
+<Callout type="warn">
+  这是警告提示
+</Callout>
+
+<Callout type="error">
+  这是错误提示
+</Callout>
+
+<Callout title="自定义标题" type="info">
+  带有自定义标题的提示框
+</Callout>
+```
+
+### Tabs（标签页）
+
+```mdx
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+
+<Tabs items={['选项1', '选项2', '选项3']}>
+  <Tab value="选项1">
+    第一个标签内容
+  </Tab>
+  <Tab value="选项2">
+    第二个标签内容
+  </Tab>
+  <Tab value="选项3">
+    第三个标签内容
+  </Tab>
+</Tabs>
+
+{/* 持久化标签（跨页面保持选择） */}
+<Tabs persist groupId="package-manager" items={['npm', 'pnpm']}>
+  ...
+</Tabs>
+```
+
+### Steps（步骤）
+
+```mdx
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+<Steps>
+
+<Step>
+
+### 第一步
+
+执行这个操作
+
+</Step>
+
+<Step>
+
+### 第二步
+
+执行下一个操作
+
+</Step>
+
+<Step>
+
+### 完成
+
+大功告成！
+
+</Step>
+
+</Steps>
+```
+
+### Card（卡片）
+
+```mdx
+import { Card, Cards } from 'fumadocs-ui/components/card';
+
+<Cards>
+  <Card
+    title="快速开始"
+    description="学习基础知识"
+    href="/docs/getting-started"
+  />
+  <Card
+    title="API 参考"
+    description="查看 API 文档"
+    href="/docs/api"
+  />
+</Cards>
+```
+
+### Accordion（折叠面板）
+
+```mdx
+import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
+
+<Accordions>
+  <Accordion title="这是什么？">
+    这是折叠内容
+  </Accordion>
+  <Accordion title="如何使用？">
+    查看我们的指南
+  </Accordion>
+</Accordions>
+```
+
+### Code Block（代码块）
+
+````mdx
+import { CodeBlock } from 'fumadocs-ui/components/codeblock';
+
+<CodeBlock title="example.ts" lang="typescript">
+```typescript
+function hello(name: string) {
+  console.log(`Hello, ${name}!`);
+}
+```
+</CodeBlock>
+
+{/* 带高亮行 */}
+```typescript {2-4} title="app.ts"
+function example() {
+  // 这几行会高亮
+  console.log('Line 2');
+  console.log('Line 3');
+}
+```
+
+{/* Diff 模式 */}
+```typescript
+- const old = 'removed';
++ const updated = 'added';
+```
+````
+
+### File Tree（文件树）
+
+```mdx
+import { Files, Folder, File } from 'fumadocs-ui/components/files';
+
+<Files>
+  <Folder name="app" defaultOpen>
+    <File name="layout.tsx" />
+    <File name="page.tsx" />
+    <Folder name="docs">
+      <File name="layout.tsx" />
+      <File name="[[...slug]]">
+        <File name="page.tsx" />
+      </File>
+    </Folder>
+  </Folder>
+  <Folder name="content">
+    <Folder name="docs">
+      <File name="index.mdx" />
+      <File name="getting-started.mdx" />
+    </Folder>
+  </Folder>
+  <File name="package.json" />
+</Files>
+```
+
+---
+
+## 高级配置
+
+### 搜索集成
+
+#### 使用 Flexsearch（内置）
+
+```typescript
+// app/api/search/route.ts
+import { source } from '@/source';
+import { createSearchAPI } from 'fumadocs-core/search/server';
+
+export const { GET } = createSearchAPI('advanced', {
+  indexes: source.getPages().map((page) => ({
+    title: page.data.title,
+    description: page.data.description,
+    content: page.data.content,
+    url: page.url,
+  })),
+});
+```
+
+#### 使用 Algolia
+
+```typescript
+// app/docs/layout.tsx
+import { DocsLayout } from 'fumadocs-ui/layout';
+
+export default function Layout({ children }) {
+  return (
+    <DocsLayout
+      // ...
+      algolia={{
+        appId: 'YOUR_APP_ID',
+        apiKey: 'YOUR_SEARCH_API_KEY',
+        indexName: 'YOUR_INDEX_NAME',
+      }}
+    >
+      {children}
+    </DocsLayout>
+  );
+}
+```
+
+### 自定义主题
+
+**tailwind.config.js**:
+
+```javascript
+import { createPreset } from 'fumadocs-ui/tailwind-plugin';
+
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: 'class',
+  presets: [createPreset()],
+  content: [
+    './components/**/*.{ts,tsx}',
+    './app/**/*.{ts,tsx}',
+    './content/**/*.mdx',
+    './node_modules/fumadocs-ui/dist/**/*.js',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        // 自定义颜色
+        primary: {
+          DEFAULT: '#3b82f6',
+          foreground: '#ffffff',
+        },
+      },
+    },
+  },
+};
+```
+
+**app/global.css**:
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+
+  /* 更多自定义变量 */
+}
+
+.dark {
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+
+  --primary: 217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 47.4% 11.2%;
+}
+```
+
+### 国际化
+
+**source.ts**:
+
+```typescript
+import { loader } from 'fumadocs-core/source';
+import { createMDXSource } from 'fumadocs-mdx';
+
+export const { getPage, getPages, pageTree } = loader({
+  baseUrl: '/docs',
+  languages: ['en', 'zh'],
+  source: createMDXSource({
+    source: 'content/docs',
+  }),
+});
+```
+
+**文件结构**:
+
+```
+content/docs/
+├── en/
+│   ├── index.mdx
+│   └── getting-started.mdx
+└── zh/
+    ├── index.mdx
+    └── getting-started.mdx
+```
+
+### 版本管理
+
+```typescript
+// app/docs/layout.tsx
+import { DocsLayout } from 'fumadocs-ui/layout';
+
+export default function Layout({ children }) {
+  return (
+    <DocsLayout
+      // ...
+      sidebar={{
+        banner: (
+          <div className="flex items-center gap-2 p-2 bg-blue-500 text-white rounded">
+            <span>v2.0</span>
+            <a href="/v1/docs">切换到 v1.0</a>
+          </div>
+        ),
+      }}
+    >
+      {children}
+    </DocsLayout>
+  );
+}
+```
+
+---
+
+## 集成到现有 Next.js 应用
+
+### 1. 安装依赖
+
+```bash
+npm install fumadocs-ui fumadocs-core fumadocs-mdx
+npm install -D fumadocs-mdx-next
+```
+
+### 2. 配置 Next.js
+
+```javascript
+// next.config.mjs
+import { createMDX } from 'fumadocs-mdx/next';
+
+const withMDX = createMDX();
+
+/** @type {import('next').NextConfig} */
+const config = {
+  // 你的现有配置
+};
+
+export default withMDX(config);
+```
+
+### 3. 添加文档路由
+
+创建 `app/docs` 目录，按照上面的结构配置即可。
+
+### 4. 保持现有路由
+
+Fumadocs 只影响 `/docs` 路径下的路由，其他路由完全不受影响。
+
+---
+
+## 部署
+
+### Vercel（推荐）
+
+```bash
+# 安装 Vercel CLI
+npm install -g vercel
+
+# 部署
+vercel
+```
+
+或连接 GitHub 自动部署。
+
+### Netlify
+
+**netlify.toml**:
+
+```toml
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+```
+
+### 自托管
+
+```bash
+# 构建
+npm run build
+
+# 启动
+npm start
+```
+
+使用 PM2:
+
+```bash
+pm2 start npm --name "docs" -- start
+```
+
+---
+
+## 最佳实践
+
+### 1. 组织文档结构
+
+```
+content/docs/
+├── index.mdx               # 文档首页
+├── getting-started/
+│   ├── index.mdx
+│   ├── installation.mdx
+│   └── quick-start.mdx
+├── guides/
+│   ├── index.mdx
+│   ├── basics/
+│   └── advanced/
+└── api/
+    ├── index.mdx
+    └── reference/
+```
+
+### 2. 使用 meta.json 配置目录
+
+**content/docs/meta.json**:
+
+```json
+{
+  "title": "文档",
+  "pages": [
+    "getting-started",
+    "guides",
+    "api"
+  ]
+}
+```
+
+**content/docs/guides/meta.json**:
+
+```json
+{
+  "title": "指南",
+  "pages": [
+    "basics",
+    "advanced"
+  ]
+}
+```
+
+### 3. 创建可复用组件
+
+**components/demo.tsx**:
+
+```typescript
+export function Demo({ title }: { title: string }) {
+  return (
+    <div className="p-4 border rounded-lg">
+      <h3 className="font-bold">{title}</h3&gt;
+      <p>这是一个演示组件</p>
+    </div>
+  );
+}
+```
+
+在 MDX 中使用:
+
+```mdx
+import { Demo } from '@/components/demo';
+
+<Demo title="示例标题" />
+```
+
+### 4. 性能优化
+
+- 使用动态导入减少初始包大小
+- 优化图片（使用 Next.js Image）
+- 启用增量静态生成（ISR）
+- 代码分割
+
+---
+
+## 常见问题
+
+### Q: 如何添加自定义页面？
+
+在 `app` 目录下创建新路由，像普通 Next.js 应用一样。
+
+### Q: 如何自定义 404 页面？
+
+创建 `app/not-found.tsx`:
+
+```typescript
+export default function NotFound() {
+  return <div>自定义 404 页面</div>;
+}
+```
+
+### Q: 如何添加 Google Analytics？
+
+```typescript
+// app/layout.tsx
+import Script from 'next/script';
+
+export default function Layout({ children }) {
+  return (
+    <html>
+      <body>
+        {children}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-XXXXXXXXXX');
+          `}
+        </Script>
+      </body>
+    </html>
+  );
+}
+```
+
+---
+
+## 与其他框架对比
+
+### vs Nextra
+
+| 特性 | Fumadocs | Nextra |
+|------|----------|--------|
+| 灵活度 | ⭐⭐⭐⭐⭐ 极高 | ⭐⭐⭐⭐ 高 |
+| Next.js 版本 | App Router (最新) | Pages Router |
+| 集成现有项目 | ✅ 容易 | ⚠️ 较难 |
+| Tailwind 版本 | 4.0 | 3.x |
+| 学习曲线 | 中等 | 较低 |
+| 自定义能力 | 完全控制 | 有限制 |
+
+### vs Docusaurus
+
+| 特性 | Fumadocs | Docusaurus |
+|------|----------|------------|
+| 技术栈 | Next.js | React (自建) |
+| 构建速度 | 快 | 中等 |
+| 灵活度 | 极高 | 中等 |
+| 生态 | Next.js | React |
+| 版本管理 | 需自建 | 内置 |
+
+---
+
+## 资源链接
+
+- **官网**: https://fumadocs.dev/
+- **GitHub**: https://github.com/fuma-nama/fumadocs
+- **Discord**: https://discord.gg/fumadocs
+- **示例**: https://fumadocs.dev/showcase
+
+---
+
+## 总结
+
+Fumadocs 是 2025 年**最灵活**的文档框架：
+
+✅ **极高灵活度** - 完全控制每个细节
+✅ **最新技术栈** - Next.js App Router + Tailwind 4
+✅ **易于集成** - 可加入现有 Next.js 项目
+✅ **组件化设计** - 可复用，可定制
+✅ **现代化架构** - 性能优秀，开发体验好
+
+**最适合**：需要**深度定制**、使用 **Next.js** 技术栈、追求**最新架构**的项目！
+
+---
+
+*最后更新：2025-11-08*
