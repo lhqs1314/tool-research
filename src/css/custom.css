@@ -321,8 +321,9 @@ pre code {
 
 /* ========== 页脚 ========== */
 .footer {
-  background: linear-gradient(180deg, transparent, var(--ifm-background-surface-color));
+  background: var(--ifm-background-surface-color);
   padding: 3rem 0;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
 }
 
 .footer__title {
@@ -331,6 +332,38 @@ pre code {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ifm-color-accent);
+}
+
+.footer__link-item {
+  color: var(--ifm-color-emphasis-800);
+  transition: color 0.2s ease;
+}
+
+.footer__link-item:hover {
+  color: var(--ifm-color-accent);
+  text-decoration: none;
+}
+
+.footer__copyright {
+  color: var(--ifm-color-emphasis-700);
+}
+
+/* 深色模式下的footer增强 */
+[data-theme='dark'] .footer {
+  background: #0a0a0a;
+  border-top: 1px solid #2d2d2d;
+}
+
+[data-theme='dark'] .footer__link-item {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+[data-theme='dark'] .footer__link-item:hover {
+  color: var(--ifm-color-accent);
+}
+
+[data-theme='dark'] .footer__copyright {
+  color: rgba(255, 255, 255, 0.6);
 }
 
 /* ========== 搜索框增强 ========== */

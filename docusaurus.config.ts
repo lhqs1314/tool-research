@@ -7,7 +7,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 const config: Config = {
   title: '工具调研知识库',
   tagline: '精选开发者工具生态全景图 - 提升效率，拥抱未来',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/favicon.svg',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
@@ -76,24 +76,7 @@ const config: Config = {
         srcDark: 'img/logo-dark.svg',
       },
       hideOnScroll: true,
-      items: [
-        {
-          type: 'docSidebar',
-          sidebarId: 'tutorialSidebar',
-          position: 'left',
-          label: '📚 工具文档',
-        },
-        {
-          type: 'search',
-          position: 'right',
-        },
-        {
-          href: 'https://github.com/lhqs/tool-research',
-          position: 'right',
-          className: 'header-github-link',
-          'aria-label': 'GitHub repository',
-        },
-      ],
+      items: [],
     },
     footer: {
       style: 'dark',
@@ -146,7 +129,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `© ${new Date().getFullYear()} 工具调研知识库. 基于 Docusaurus 构建`,
+      copyright: `© ${new Date().getFullYear()} 工具调研知识库`,
     },
     prism: {
       theme: prismThemes.github,
