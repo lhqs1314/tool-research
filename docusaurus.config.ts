@@ -26,19 +26,9 @@ const config: Config = {
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
 
-  // SEO metadata
-  metadata: [
-    {name: 'keywords', content: '开发者工具, AI工具, 效率工具, 代码工具, 开发效能, developer tools, AI tools'},
-    {name: 'author', content: 'lhqs'},
-    {name: 'contact', content: 'lhqs1314@gmail.com'},
-    {name: 'description', content: '精选开发者工具生态全景图，涵盖AI工具、开发效能、代码质量、数据库管理等多个领域，帮助开发者提升工作效率'},
-    {property: 'og:type', content: 'website'},
-    {property: 'og:locale', content: 'zh_CN'},
-    {name: 'twitter:card', content: 'summary_large_image'},
-  ],
-
-  // Headless configuration for better SEO
+  // SEO configuration via headTags
   headTags: [
+    // Canonical URL
     {
       tagName: 'link',
       attributes: {
@@ -46,11 +36,59 @@ const config: Config = {
         href: 'https://docs.tools.ninthfeast.com',
       },
     },
+    // Robots
     {
       tagName: 'meta',
       attributes: {
         name: 'robots',
         content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      },
+    },
+    // Keywords
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'keywords',
+        content: '开发者工具, AI工具, 效率工具, 代码工具, 开发效能, developer tools, AI tools',
+      },
+    },
+    // Author
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'author',
+        content: 'lhqs',
+      },
+    },
+    // Contact
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'contact',
+        content: 'lhqs1314@gmail.com',
+      },
+    },
+    // Open Graph
+    {
+      tagName: 'meta',
+      attributes: {
+        property: 'og:type',
+        content: 'website',
+      },
+    },
+    {
+      tagName: 'meta',
+      attributes: {
+        property: 'og:locale',
+        content: 'zh_CN',
+      },
+    },
+    // Twitter Card
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'twitter:card',
+        content: 'summary_large_image',
       },
     },
   ],
@@ -72,7 +110,7 @@ const config: Config = {
           routeBasePath: 'docs',
           showLastUpdateTime: false,
           showLastUpdateAuthor: false,
-          editUrl: 'https://github.com/lhqs/tool-research/edit/main/',
+          editUrl: 'https://github.com/lhqs1314/tool-research/edit/main/',
         },
         blog: false, // 禁用博客功能
         theme: {
@@ -167,7 +205,7 @@ const config: Config = {
             },
             {
               label: '反馈与建议',
-              href: 'https://github.com/lhqs/tool-research/issues',
+              href: 'https://github.com/lhqs1314/tool-research/issues',
             },
           ],
         },
