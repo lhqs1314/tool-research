@@ -1,0 +1,63 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1200" height="630" fill="#1a1a1a"/>
+
+  <!-- Gradient overlay -->
+  <defs>
+    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f59e0b;stop-opacity:0.2" />
+      <stop offset="100%" style="stop-color:#fbbf24;stop-opacity:0.1" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#goldGradient)"/>
+
+  <!-- Tool icon in background -->
+  <g opacity="0.1">
+    <rect x="800" y="150" width="300" height="300" rx="40" fill="#f59e0b"/>
+    <path d="M920 220C920 207.85 929.85 198 942 198H1058C1070.15 198 1080 207.85 1080 220V250H920V220Z" fill="#fbbf24"/>
+    <rect x="970" y="250" width="60" height="240" rx="10" fill="#fbbf24"/>
+    <circle cx="1000" cy="370" r="45" fill="#1a1a1a" stroke="#fbbf24" stroke-width="8"/>
+  </g>
+
+  <!-- Main content -->
+  <text x="100" y="200" font-family="system-ui, -apple-system, sans-serif" font-size="72" font-weight="bold" fill="#ffffff">
+    工具调研知识库
+  </text>
+
+  <text x="100" y="280" font-family="system-ui, -apple-system, sans-serif" font-size="36" fill="#f59e0b">
+    Tool Research Knowledge Base
+  </text>
+
+  <text x="100" y="360" font-family="system-ui, -apple-system, sans-serif" font-size="28" fill="rgba(255,255,255,0.8)">
+    精选开发者工具生态全景图
+  </text>
+
+  <text x="100" y="410" font-family="system-ui, -apple-system, sans-serif" font-size="28" fill="rgba(255,255,255,0.8)">
+    提升效率，拥抱未来
+  </text>
+
+  <!-- Tags -->
+  <g transform="translate(100, 460)">
+    <rect width="120" height="40" rx="20" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" stroke-width="2"/>
+    <text x="60" y="27" font-family="system-ui" font-size="18" fill="#fbbf24" text-anchor="middle">AI工具</text>
+  </g>
+
+  <g transform="translate(240, 460)">
+    <rect width="140" height="40" rx="20" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" stroke-width="2"/>
+    <text x="70" y="27" font-family="system-ui" font-size="18" fill="#fbbf24" text-anchor="middle">开发效能</text>
+  </g>
+
+  <g transform="translate(400, 460)">
+    <rect width="140" height="40" rx="20" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" stroke-width="2"/>
+    <text x="70" y="27" font-family="system-ui" font-size="18" fill="#fbbf24" text-anchor="middle">代码工具</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="100" y="570" font-family="system-ui" font-size="20" fill="rgba(255,255,255,0.6)">
+    docs.tools.ninthfeast.com
+  </text>
+
+  <text x="1100" y="570" font-family="system-ui" font-size="20" fill="rgba(255,255,255,0.6)" text-anchor="end">
+    作者: lhqs
+  </text>
+</svg>

@@ -1,0 +1,36 @@
+# robots.txt for 工具调研知识库
+# https://docs.tools.ninthfeast.com
+
+User-agent: *
+Allow: /
+
+# Sitemaps
+Sitemap: https://docs.tools.ninthfeast.com/sitemap.xml
+
+# Disallow paths (if any)
+Disallow: /admin/
+Disallow: /*.json$
+Disallow: /api/
+
+# Crawl-delay for polite crawling
+Crawl-delay: 1
+
+# Specific bot configurations
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0.5
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 0.5
+
+User-agent: Baiduspider
+Allow: /
+Crawl-delay: 1
+
+# Block bad bots
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10

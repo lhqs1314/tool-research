@@ -15,18 +15,45 @@ const config: Config = {
   },
 
   // Set the production url of your site here
-  url: 'https://tools.example.com',
+  url: 'https://docs.tools.ninthfeast.com',
   // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
   baseUrl: '/',
 
-  // GitHub pages deployment config.
-  // If you aren't using GitHub pages, you don't need these.
+  // GitHub pages deployment config
   organizationName: 'lhqs',
   projectName: 'tool-research',
 
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
+
+  // SEO metadata
+  metadata: [
+    {name: 'keywords', content: '开发者工具, AI工具, 效率工具, 代码工具, 开发效能, developer tools, AI tools'},
+    {name: 'author', content: 'lhqs'},
+    {name: 'contact', content: 'lhqs1314@gmail.com'},
+    {name: 'description', content: '精选开发者工具生态全景图，涵盖AI工具、开发效能、代码质量、数据库管理等多个领域，帮助开发者提升工作效率'},
+    {property: 'og:type', content: 'website'},
+    {property: 'og:locale', content: 'zh_CN'},
+    {name: 'twitter:card', content: 'summary_large_image'},
+  ],
+
+  // Headless configuration for better SEO
+  headTags: [
+    {
+      tagName: 'link',
+      attributes: {
+        rel: 'canonical',
+        href: 'https://docs.tools.ninthfeast.com',
+      },
+    },
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'robots',
+        content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      },
+    },
+  ],
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
@@ -45,23 +72,39 @@ const config: Config = {
           routeBasePath: 'docs',
           showLastUpdateTime: false,
           showLastUpdateAuthor: false,
+          editUrl: 'https://github.com/lhqs/tool-research/edit/main/',
         },
         blog: false, // 禁用博客功能
         theme: {
           customCss: './src/css/custom.css',
+        },
+        sitemap: {
+          changefreq: 'weekly',
+          priority: 0.5,
+          ignorePatterns: ['/tags/**'],
+          filename: 'sitemap.xml',
+        },
+        gtag: {
+          trackingID: 'G-XXXXXXXXXX', // 替换为实际的Google Analytics ID
+          anonymizeIP: true,
         },
       } satisfies Preset.Options,
     ],
   ],
 
   themeConfig: {
-    // Replace with your project's social card
-    image: 'img/social-card.jpg',
+    // Social card for SEO (Open Graph and Twitter)
+    image: 'img/og-image.png',
     colorMode: {
       defaultMode: 'dark',
       disableSwitch: false,
       respectPrefersColorScheme: true,
     },
+    metadata: [
+      {name: 'theme-color', content: '#1a1a1a'},
+      {name: 'apple-mobile-web-app-capable', content: 'yes'},
+      {name: 'apple-mobile-web-app-status-bar-style', content: 'black'},
+    ],
     docs: {
       sidebar: {
         hideable: true,
@@ -128,8 +171,21 @@ const config: Config = {
             },
           ],
         },
+        {
+          title: '👤 关于作者',
+          items: [
+            {
+              label: '作者：lhqs',
+              href: 'https://github.com/lhqs',
+            },
+            {
+              label: '邮箱：lhqs1314@gmail.com',
+              href: 'mailto:lhqs1314@gmail.com',
+            },
+          ],
+        },
       ],
-      copyright: `© ${new Date().getFullYear()} 工具调研知识库`,
+      copyright: `© ${new Date().getFullYear()} 工具调研知识库 | 作者：lhqs | <a href="mailto:lhqs1314@gmail.com" style="color: inherit;">lhqs1314@gmail.com</a>`,
     },
     prism: {
       theme: prismThemes.github,

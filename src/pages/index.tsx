@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import StructuredData from '@site/src/components/StructuredData';
 
 import styles from './index.module.css';
 
@@ -82,6 +83,7 @@ export default function Home(): ReactNode {
     <Layout
       title="首页"
       description="精选开发者工具调研知识库，涵盖AI工具、开发效能、代码质量、数据库管理等20+分类，助力提升开发效率">
+      <StructuredData type="website" />
       <HomepageHeader />
       <FeatureSection />
     </Layout>
